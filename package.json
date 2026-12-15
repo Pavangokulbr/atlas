@@ -1,0 +1,6 @@
+{
+  "name": "atlas",
+  "private": true,
+  "description": "Dev tooling for the Atlas WordPress plugin",
+  "devDependencies": { "@wordpress/env": "^10.0.0" }
+}

@@ -1,0 +1,6 @@
+atlas/vendor/
+node_modules/
+dist/
+.wp-env.override.json
+*.log
+.DS_Store
