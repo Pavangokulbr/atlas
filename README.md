@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo-icon.png" width="140" alt="Atlas"></p>
+
 <h1 align="center">Atlas</h1>
 
 <p align="center"><b>A senior WordPress manager for coding agents, over MCP.</b><br>
