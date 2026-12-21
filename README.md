@@ -108,6 +108,43 @@ claude mcp add --transport http atlas 'https://your-site.example/wp-json/mcp/atl
 
 The Connect screen also generates snippets for Cursor, GitHub Copilot in VS Code and Codex. Snippets for files that get committed to Git keep the secret out of the file and read it from an environment variable or a prompt instead. Atlas never displays a password.
 
+### Troubleshooting: 401 `rest_forbidden`
+
+```json
+{"code":"rest_forbidden","message":"Sorry, you are not allowed to do that.","data":{"status":401}}
+```
+
+The request reached WordPress and WordPress rejected the credentials. The agent, the model and a local URL such as `site.local` are not the cause: the tool call runs on your own computer. Check these in order.
+
+1. **Header format.** The value must be `Basic ` followed by the base64 of `username:application-password`. The raw Application Password is not enough, and `Basic mysecret` fails. Encode it yourself if your client does not:
+
+   ```bash
+   echo -n 'admin:abcd efgh ijkl mnop qrst uvwx' | base64
+   ```
+
+   ```powershell
+   [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('admin:abcd efgh ijkl mnop qrst uvwx'))
+   ```
+
+   Base64 is encoding, not encryption. Use HTTPS only.
+2. **Right credentials.** Use an Application Password from the user's profile, not the login password. The user must be an administrator. WordPress offers Application Passwords only over HTTPS, or when `WP_ENVIRONMENT_TYPE` is `local`.
+3. **The web server strips the header.** Apache (Laragon, XAMPP, MAMP) and some FastCGI setups do not pass `Authorization` to PHP, so WordPress sees no credentials. Add this to `.htaccess` above `# BEGIN WordPress`:
+
+   ```apache
+   RewriteEngine On
+   RewriteCond %{HTTP:Authorization} .
+   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+   ```
+
+   On nginx with PHP-FPM add `fastcgi_param HTTP_AUTHORIZATION $http_authorization;`.
+4. **Test outside the agent.** This returns your user as JSON when the credentials work:
+
+   ```bash
+   curl -u 'admin:abcd efgh ijkl mnop qrst uvwx' https://your-site.example/wp-json/wp/v2/users/me
+   ```
+
+   For a local site with a self-signed certificate add `-k` to curl, and make sure your agent trusts the certificate.
+
 ## Develop
 
 Tests run inside [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) (Docker required).
